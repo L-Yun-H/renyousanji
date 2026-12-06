@@ -1,0 +1,19 @@
+{
+  "name": "renyousanji",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "人有三急 - 手机横屏肉鸽生存小游戏",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.80.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vite": "^5.0.0"
+  }
+}
