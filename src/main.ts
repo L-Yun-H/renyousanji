@@ -15,7 +15,15 @@ mountRotateHint();
 // 禁用移动端长按菜单/右键菜单
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 
-new Phaser.Game({
+const game = new Phaser.Game({
   ...GAME_CONFIG,
   scene: [BootScene, MenuScene, CharacterSelectScene, GameScene, UIScene, GameOverScene],
 });
+
+// 调试句柄：仅便于本地/QA 测试，不参与游戏逻辑
+declare global {
+  interface Window {
+    __game?: Phaser.Game;
+  }
+}
+window.__game = game;

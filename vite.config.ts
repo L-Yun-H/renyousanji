@@ -5,6 +5,9 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    watch: {
+      ignored: ['**/*.tmpdir/**', '**/*.tmp'],
+    },
   },
   build: {
     target: 'es2020',

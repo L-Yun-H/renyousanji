@@ -57,7 +57,7 @@ export const COLORS = {
     electric: 0xffee58,
     explosive: 0xef5350,
   },
-} as const;
+};
 
 /** UI 布局常量（1280×720） */
 export const UI_LAYOUT = {
@@ -77,7 +77,7 @@ export const UI_LAYOUT = {
   replace: { w: 760, h: 440 },
   pausePanel: { w: 460, h: 320 },
   gameOver: { w: 620, h: 460 },
-} as const;
+};
 
 /** 运行时交互常量（技能释放/长按/取消/指示器） */
 export const INPUT = {
@@ -91,4 +91,4 @@ export const INPUT = {
   longPressRemoveMs: 800,
   /** 瞄准指示器颜色透明度 */
   aimAlpha: 0.75,
-} as const;
+};

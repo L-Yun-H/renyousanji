@@ -281,6 +281,7 @@ export interface ItemSkillSlotView {
   name: string;
   icon: string;
   tags: Tag[];
+  costText: string;
   chargesLeft: number;
   cooldownLeft: number;
   cooldownTotal: number;
