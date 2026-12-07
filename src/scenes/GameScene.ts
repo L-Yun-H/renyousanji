@@ -78,8 +78,12 @@ export class GameScene extends Phaser.Scene {
   private floatTexts: Phaser.GameObjects.Text[] = [];
   private runSeconds = RUN_SECONDS;
   private autoDemo = false;
+  private debugFpsText?: Phaser.GameObjects.Text;
+  private debugFpsTimer = 0;
   /** 仅演示/测试：?demo=1 时关闭掉落，避免满槽弹窗打断 */
   debugNoDrops = false;
+  /** 仅调试：?god=1 玩家免疫伤害（Boss/耐久测试） */
+  debugGod = false;
 
   constructor() {
     super('GameScene');
@@ -100,9 +104,20 @@ export class GameScene extends Phaser.Scene {
     this.pendingPickup = null;
     this.hudTimer = HUD_INTERVAL_MS / 1000;
     const params = new URLSearchParams(window.location.search);
-    this.runSeconds = params.get('fast') === '1' ? 20 : RUN_SECONDS;
+    const endParam = Number(params.get('end'));
+    this.runSeconds =
+      Number.isFinite(endParam) && endParam > 0
+        ? endParam
+        : params.get('fast') === '1'
+          ? 20
+          : RUN_SECONDS;
+    const startParam = Number(params.get('start'));
+    if (Number.isFinite(startParam) && startParam > 0) {
+      this.clockSec = Math.min(startParam, this.runSeconds);
+    }
     this.autoDemo = params.get('demo') === '1';
     this.debugNoDrops = this.autoDemo;
+    this.debugGod = params.get('god') === '1';
   }
 
   create(): void {
@@ -145,6 +160,11 @@ export class GameScene extends Phaser.Scene {
     this.spawnSystem = new SpawnSystem(this);
     setupCombat(this);
 
+    // 仅调试：?boss=1 立刻刷 Boss（配合 ?god=1 做 Boss 行为测试）
+    if (new URLSearchParams(window.location.search).get('boss') === '1') {
+      this.spawnSystem.spawnBoss();
+    }
+
     // UI 并行场景
     this.scene.launch('UIScene', { characterId: this.characterId });
 
@@ -154,6 +174,18 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.autoDemo) {
       this.runAutoDemo();
+    }
+    // 仅调试：?fps=1 显示 FPS 与实体计数（性能/上限验收）
+    if (new URLSearchParams(window.location.search).get('fps') === '1') {
+      this.debugFpsText = this.add
+        .text(640, 706, '', {
+          fontFamily: FONT_FAMILY,
+          fontSize: '12px',
+          color: '#8bc34a',
+        })
+        .setOrigin(0.5, 1)
+        .setScrollFactor(0)
+        .setDepth(9001);
     }
 
     // 命令监听
@@ -231,6 +263,17 @@ export class GameScene extends Phaser.Scene {
     if (this.hudTimer >= HUD_INTERVAL_MS / 1000) {
       this.hudTimer = 0;
       this.emitHud();
+    }
+
+    // 调试性能浮层
+    if (this.debugFpsText) {
+      this.debugFpsTimer += dt;
+      if (this.debugFpsTimer >= 0.5) {
+        this.debugFpsTimer = 0;
+        this.debugFpsText.setText(
+          `FPS ${Math.round(this.game.loop.actualFps)} | 敌 ${this.enemyList.length} | 弹 ${this.projectiles.countActive(true)} | 区 ${this.areaEffects.length} | 落 ${this.pickups.length}`,
+        );
+      }
     }
   }
 

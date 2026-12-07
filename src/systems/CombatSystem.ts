@@ -453,6 +453,8 @@ export function applyDamage(
 export function damagePlayer(scene: GameScene, amount: number, clockSec: number): void {
   const player = scene.player;
   if (!player || !player.active || !(amount > 0)) return;
+  // 调试：?god=1 免疫伤害（仅用于 Boss/耐久验收）
+  if (scene.debugGod) return;
 
   const result = player.applyDamage(amount, clockSec);
   if (result.dodged) {
