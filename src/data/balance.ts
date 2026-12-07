@@ -35,7 +35,7 @@ export const ELITE = { hp: 2.2, damage: 1.4, speed: 1.1, exp: 2.5, scale: 1.25 }
 export const DROP = {
   normalExp: 1,
   normalBigExpChance: 0.15,
-  normalActiveSkillChance: 0.04,
+  normalActiveSkillChance: 0.06,
   normalItemSkillChance: 0.04,
   normalPassiveChance: 0.08,
   normalResourceChance: 0.05,

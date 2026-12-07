@@ -46,9 +46,8 @@ const BIG_WATER_PIERCE = 3;
 /** 水渍：半径 / 持续（docs/04 §2.1） */
 const WATER_STAIN_RADIUS = 45;
 const WATER_STAIN_DURATION_MS = 1500;
-/** 屁雾：生成距离（玩家前方）/ 持续 / tick / 每 tick 伤害 / 减速 */
-const FOG_FORWARD_PX = 90;
-const FOG_DURATION_MS = 1600;
+/** 屁雾拖尾：持续 / tick / 每 tick 伤害 / 减速 */
+const FOG_DURATION_MS = 2200;
 const FOG_TICK_MS = 500;
 const FOG_DAMAGE = 2;
 const FOG_SLOW_PCT = 0.15;
@@ -128,6 +127,13 @@ export function updateBasicAttack(scene: GameScene, _dtSec: number, clockSec: nu
   if (clockSec < player.stealthNoAttackUntil) return;
 
   const cfg = player.cfg.basicAttack;
+
+  // 臭屁超人：移动时脚下持续留下浓雾（不依赖索敌；静止不长雾）
+  if (cfg.kind === 'fog') {
+    updateFartTrail(scene, player, cfg, clockSec);
+    return;
+  }
+
   const target = scene.nearestEnemy(player.x, player.y, cfg.range);
   if (!target) return;
 
@@ -146,9 +152,6 @@ export function updateBasicAttack(scene: GameScene, _dtSec: number, clockSec: nu
       break;
     case 'stream':
       fireStream(scene, player, cfg, target);
-      break;
-    case 'fog':
-      fireFog(scene, player, cfg, target);
       break;
     default:
       break;
@@ -235,33 +238,37 @@ function fireStream(
 }
 
 /**
- * 臭屁超人：不发射投射物，在朝向前方 90px 生成屁雾区域
- * （半径 70×fogSizeMult，1.6s，每 0.5s 2 伤 + stinky + 减速 15%）。
- * 自动索敌方向取「玩家→最近敌人」，避免静止时朝向导致空放。
+ * 臭屁超人普攻：移动时在脚下留下浓雾（拖尾）；雾持续伤害 + 减速，随时间消散。
+ * 静止不长雾、不耗资源；半径受 `fogSizeMult` 影响（黄豆等被动）。
  */
-function fireFog(
+function updateFartTrail(
   scene: GameScene,
   player: Player,
   cfg: BasicAttackConfig,
-  target: Enemy,
+  clockSec: number,
 ): void {
-  const angle = Math.atan2(target.y - player.y, target.x - player.x);
-  const radius = Math.max(1, (cfg.areaRadius ?? 70) * player.stats.fogSizeMult);
+  if (clockSec < player.attackReadyAt) return;
+  if (Math.hypot(player.moveX, player.moveY) <= 0.1) return;
+  if (player.resource < cfg.resourceCost) return;
 
+  player.resource -= cfg.resourceCost;
+  player.attackReadyAt = clockSec + cfg.interval;
+
+  const radius = Math.max(16, (cfg.areaRadius ?? 70) * player.stats.fogSizeMult);
   scene.spawnArea({
-    x: player.x + Math.cos(angle) * FOG_FORWARD_PX,
-    y: player.y + Math.sin(angle) * FOG_FORWARD_PX,
+    x: player.x,
+    y: player.y - 6,
     radius,
     durationMs: FOG_DURATION_MS,
     tickIntervalMs: FOG_TICK_MS,
-    damagePerTick: FOG_DAMAGE,
+    damagePerTick: cfg.damage > 0 ? cfg.damage : FOG_DAMAGE,
     tags: cfg.tags,
     slowPct: FOG_SLOW_PCT,
     texture: 'fog',
     kind: 'fog',
     color: 0x9ccc65,
     alpha: FOG_ALPHA,
-    sourceSkill: 'basic_fog',
+    sourceSkill: 'basic_fog_trail',
   });
 }
 

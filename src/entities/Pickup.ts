@@ -21,6 +21,9 @@ const BOB_BASE_LIFT = 6;
 /** 磁吸最慢/最快速度（像素/秒；手感常量，待联调收敛到 balance） */
 const MAGNET_MIN_SPEED = 220;
 const MAGNET_MAX_SPEED = 760;
+/** 技能/被动掉落物的缓慢漂移吸引范围与速度（避免远程击杀后永远捡不到） */
+const SKILL_DRIFT_RADIUS = 300;
+const SKILL_DRIFT_SPEED = 140;
 /** 掉落物种类 → 纹理 key（03 §9） */
 function textureForPickup(kind: PickupKind): string {
   switch (kind) {
@@ -89,6 +92,16 @@ export class Pickup {
           const pull = clamp(1 - d / MAGNET_RADIUS, 0, 1);
           const speed = lerp(MAGNET_MIN_SPEED, MAGNET_MAX_SPEED, pull);
           const step = Math.min(d, speed * dtSec);
+          this.x += ((player.x - this.x) / d) * step;
+          this.y += ((player.y - this.y) / d) * step;
+        }
+      }
+
+      // 技能/被动：进入 210px 后缓慢漂向玩家，最终进入拾取范围
+      if (this.kind === 'activeSkill' || this.kind === 'itemSkill' || this.kind === 'passive') {
+        const d = dist(this.x, this.y, player.x, player.y);
+        if (d <= SKILL_DRIFT_RADIUS && d > 1) {
+          const step = Math.min(d, SKILL_DRIFT_SPEED * dtSec);
           this.x += ((player.x - this.x) / d) * step;
           this.y += ((player.y - this.y) / d) * step;
         }

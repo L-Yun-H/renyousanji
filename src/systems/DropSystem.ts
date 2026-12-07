@@ -30,6 +30,10 @@ const EMPTY_SKILL_POOL_EXP = 20;
 const MAX_PASSIVES = 6;
 /** 同屏经验/资源球合并时的最小价值（低于该值直接丢弃） */
 const MIN_ORB_VALUE = 1;
+/** 技能掉落保底：连续 N 次击杀未掉技能时强制掉一个（避免长时间没有任何技能） */
+const SKILL_PITY_KILLS = 10;
+/** 每局保底计数（WeakMap 随场景回收，重开自动清零） */
+const skillPity = new WeakMap<GameScene, number>();
 
 /** 技能掉落候选（kind 决定进主动槽/道具槽） */
 interface SkillDrop {
@@ -102,15 +106,21 @@ export function onEnemyKilled(scene: GameScene, enemy: Enemy): void {
     scatterPickup(scene, 'exp', '', baseX, baseY, expValue);
   }
 
-  // ---- 技能掉落（主动 + 道具技能按 70/30 拆池；某池为空回退另一池）----
+  // ---- 技能掉落（主动 + 道具技能按 70/30 拆池；某池为空回退；10 杀保底）----
+  const pity = (skillPity.get(scene) ?? 0) + 1;
+  skillPity.set(scene, pity);
+  const forceSkill = pity >= SKILL_PITY_KILLS;
   const skillChance = isElite
     ? DROP.eliteActiveSkillChance + DROP.eliteItemSkillChance
     : DROP.normalActiveSkillChance + DROP.normalItemSkillChance;
-  if (Math.random() < skillChance) {
+  if (forceSkill || Math.random() < skillChance) {
     const drop = pickSkillDrop(scene);
-    if (drop) spawnPickup(scene, drop.kind, drop.id, baseX, baseY);
-    else {
+    if (drop) {
+      skillPity.set(scene, 0);
+      spawnPickup(scene, drop.kind, drop.id, baseX, baseY);
+    } else {
       // 两池皆空（技能全在槽里）→ +20 经验
+      skillPity.set(scene, 0);
       player.gainExp(EMPTY_SKILL_POOL_EXP);
       scene.floatText(baseX, baseY, `+${EMPTY_SKILL_POOL_EXP} 经验`, '#4dd0e1', 14);
     }

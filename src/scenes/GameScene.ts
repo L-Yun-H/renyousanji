@@ -143,7 +143,8 @@ export class GameScene extends Phaser.Scene {
     if (debugRes !== null && Number.isFinite(Number(debugRes))) {
       this.player.resource = clamp(Number(debugRes), 0, this.player.maxResource);
     }
-    this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
+    // 相机硬跟随：玩家始终位于屏幕中心，技能/瞄准以屏幕中心为原点
+    this.cameras.main.startFollow(this.player, true, 1, 1);
 
     // 物理组
     this.enemies = this.physics.add.group();

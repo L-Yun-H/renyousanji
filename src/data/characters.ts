@@ -71,10 +71,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     regenDelay: 0.8,
     basicAttack: {
       kind: 'fog',
-      interval: 0.9,
+      interval: 0.35,
       range: 260,
-      damage: 6,
-      resourceCost: 8,
+      damage: 2,
+      resourceCost: 2.5,
       projectileSpeed: 300,
       tags: ['stinky'],
       pierce: 0,

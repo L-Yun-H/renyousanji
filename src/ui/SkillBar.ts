@@ -489,7 +489,7 @@ export class SlotBar {
     this.applyAim(slot, px, py);
   }
 
-  /** 指针回到按钮 36px 内取消（hold 需已开始拖动） */
+  /** 指针回到按钮 36px 内取消（hold 需已开始拖动）；方向以屏幕中心为原点 */
   private applyAim(slot: SlotVisual, px: number, py: number): void {
     const view = slot.view;
     if (!view) return;
@@ -498,7 +498,10 @@ export class SlotBar {
     const dx = px - slot.x;
     const dy = py - slot.y;
     const len = Math.hypot(dx, dy);
-    const angle = len > 0.001 ? Math.atan2(dy, dx) : this.defaultAngle(slot);
+    const sdx = px - SCREEN_CENTER_X;
+    const sdy = py - SCREEN_CENTER_Y;
+    const sLen = Math.hypot(sdx, sdy);
+    const angle = sLen > 0.001 ? Math.atan2(sdy, sdx) : this.defaultAngle(slot);
     const ratio = clamp(len / INPUT.dragFullPx, 0, 1);
     const withinCancel = len <= INPUT.cancelRadius;
     const cancelled = mode === 'hold' ? slot.dragging && withinCancel : withinCancel;
@@ -517,7 +520,10 @@ export class SlotBar {
     const dx = pointer.x - slot.x;
     const dy = pointer.y - slot.y;
     const len = Math.hypot(dx, dy);
-    const angle = len > 0.001 ? Math.atan2(dy, dx) : this.defaultAngle(slot);
+    const sdx = pointer.x - SCREEN_CENTER_X;
+    const sdy = pointer.y - SCREEN_CENTER_Y;
+    const sLen = Math.hypot(sdx, sdy);
+    const angle = sLen > 0.001 ? Math.atan2(sdy, sdx) : this.defaultAngle(slot);
     const ratio = clamp(len / INPUT.dragFullPx, 0, 1);
     const charge =
       view.castMode === 'hold'
