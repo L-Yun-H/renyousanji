@@ -123,7 +123,15 @@ PLAN.md                # 功能清单 + 进度
 - `docs/04` 数据配置
 - `docs/05` 移动端与 UI
 - `docs/06` 里程碑分工与验收
+- `docs/07` 独立 QA 验收报告
 - `PLAN.md` 进度
+
+## 验收截图
+
+- `docs/screenshots/desktop-game.png`：桌面战斗
+- `docs/screenshots/mobile-landscape-game.png`：844×390 手机横屏（FIT）
+- `docs/screenshots/mobile-touch-test.png`：CDP 触摸摇杆 + 技能释放
+- `docs/screenshots/mobile-portrait-hint.png`：竖屏提示遮罩
 
 ## License
 
