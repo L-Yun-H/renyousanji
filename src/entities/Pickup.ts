@@ -66,6 +66,10 @@ export class Pickup {
     const key = textureForPickup(kind);
     if (scene.textures.exists(key)) {
       this.visual = scene.add.image(x, y - BOB_BASE_LIFT, key).setDepth(y);
+      // 资源球使用白底水滴纹理，按当前角色色 tint
+      if (kind === 'resource' && scene.player) {
+        this.visual.setTint(scene.player.cfg.color);
+      }
     }
   }
 

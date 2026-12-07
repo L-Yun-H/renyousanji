@@ -273,6 +273,9 @@ export interface SkillSlotView {
   aim: AimType;
   range: number;
   chargeMaxMs: number;
+  /** 本次释放实际资源消耗（已含被动减免；持续扣费型为 0） */
+  resourceCost: number;
+  hpCost: number;
 }
 
 export interface ItemSkillSlotView {
@@ -289,6 +292,9 @@ export interface ItemSkillSlotView {
   aim: AimType;
   range: number;
   chargeMaxMs: number;
+  /** 道具技能为次数型，resourceCost/hpCost 恒为 0（保留字段便于 UI 统一） */
+  resourceCost: number;
+  hpCost: number;
 }
 
 export interface PassiveView {

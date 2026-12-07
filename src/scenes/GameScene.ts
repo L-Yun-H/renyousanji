@@ -68,6 +68,8 @@ export class GameScene extends Phaser.Scene {
   damageDealt = 0;
   skillsPicked = 0;
   taunt: { x: number; y: number; until: number; radius: number } | null = null;
+  /** 满槽替换/丢弃后的短暂拾取锁，避免连环弹窗（秒） */
+  pickupLockUntil = 0;
 
   // ---- 内部 ----
   private characterId: CharacterId = 'poop';
@@ -120,6 +122,12 @@ export class GameScene extends Phaser.Scene {
     this.player.setPosition(MAP_SIZE / 2, MAP_SIZE / 2);
     this.player.setDepth(this.player.y);
     this.player.setCollideWorldBounds(true);
+
+    // 仅调试：?res=N 指定开局资源，便于验证资源不足置灰
+    const debugRes = new URLSearchParams(window.location.search).get('res');
+    if (debugRes !== null && Number.isFinite(Number(debugRes))) {
+      this.player.resource = clamp(Number(debugRes), 0, this.player.maxResource);
+    }
     this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
 
     // 物理组
@@ -511,6 +519,7 @@ export class GameScene extends Phaser.Scene {
       this.skillSystem.replaceItem(index, pending.entry.id);
     }
     this.skillsPicked += 1;
+    this.pickupLockUntil = this.clockSec + 0.8;
     this.resumeFromPickup();
     bus.emit('pickup:resolved', { replaced: true });
     this.emitHud();
@@ -519,6 +528,7 @@ export class GameScene extends Phaser.Scene {
   discardPendingPickup(): void {
     if (!this.pendingPickup) return;
     this.pendingPickup = null;
+    this.pickupLockUntil = this.clockSec + 0.8;
     this.resumeFromPickup();
     bus.emit('pickup:resolved', { replaced: false });
     this.emitHud();

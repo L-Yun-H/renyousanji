@@ -151,6 +151,10 @@ export function updatePickups(scene: GameScene, dtSec: number, clockSec: number)
 
     pickup.updatePickup(dtSec, clockSec);
 
+    // 满槽替换/丢弃后的短暂锁：避免多个技能掉落连环弹窗
+    const isSkillPickup = pickup.kind === 'activeSkill' || pickup.kind === 'itemSkill';
+    if (isSkillPickup && clockSec < scene.pickupLockUntil) continue;
+
     const isOrb = pickup.kind === 'exp' || pickup.kind === 'resource';
     const reach2 = isOrb ? orbRange2 : skillRange2;
     if (dist2(pickup.x, pickup.y, player.x, player.y) > reach2) continue;

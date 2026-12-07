@@ -616,11 +616,9 @@ export class SlotBar {
     return Math.atan2(slot.y - SCREEN_CENTER_Y, slot.x - SCREEN_CENTER_X);
   }
 
-  /** 资源消耗（次数型/道具技能为 0；资源型取 costText 前缀数字） */
+  /** 资源消耗（由 SkillSystem 视图直接给出；次数型同样包含资源消耗） */
   private resourceCostOf(view: AnySlotView): number {
-    if (typeof view.chargesLeft === 'number') return 0;
-    const match = /^(\d+)/.exec(view.costText.trim());
-    return match ? Number(match[1]) : 0;
+    return Math.max(0, view.resourceCost ?? 0);
   }
 
   /** 资源不足 / 次数耗尽（冷却单独用遮罩表现） */
@@ -723,7 +721,13 @@ export class SlotBar {
       .setColor(CSS_TEXT)
       .setStroke(cssColor(this.charColor), 3);
     slot.name.setText(this.shortName(view.name));
-    slot.cost.setText(charges !== null ? `×${charges}` : this.costLabel(view));
+    slot.cost.setText(
+      charges !== null
+        ? view.resourceCost > 0
+          ? `×${charges}/${view.resourceCost}`
+          : `×${charges}`
+        : this.costLabel(view),
+    );
     slot.dot.setVisible(this.kind === 'active');
     slot.dot.setFillStyle(this.charColor, 1);
 

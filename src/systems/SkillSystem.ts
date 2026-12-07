@@ -330,13 +330,17 @@ export class SkillSystem {
       if (!runtime) return emptyActiveView(index);
       const cfg = getSkill(runtime.skillId);
       if (!cfg) return emptyActiveView(index);
+      const drainPerSec = cfg.costType === 'resource' ? (cfg.params?.drainPerSec ?? 0) : 0;
+      const resourceCost =
+        drainPerSec > 0 ? 0 : this.effectiveResourceCost(cfg.resourceCost ?? 0);
+      const hpCost = cfg.hpCost ?? 0;
       return {
         index,
         skillId: cfg.id,
         name: cfg.name,
         icon: cfg.icon,
         tags: cfg.tags,
-        costText: costText(cfg, runtime.chargesLeft),
+        costText: costText(cfg, runtime.chargesLeft, resourceCost),
         chargesLeft: runtime.chargesLeft,
         cooldownLeft: Math.max(0, runtime.cooldownUntil - clockSec),
         cooldownTotal: cfg.cooldown * mult,
@@ -345,6 +349,8 @@ export class SkillSystem {
         aim: cfg.aim,
         range: cfg.range ?? CAST.defaultRange,
         chargeMaxMs: cfg.chargeMaxMs ?? CAST.defaultChargeMaxMs,
+        resourceCost,
+        hpCost,
       };
     });
   }
@@ -370,6 +376,8 @@ export class SkillSystem {
         aim: cfg.aim,
         range: cfg.range ?? CAST.defaultRange,
         chargeMaxMs: cfg.chargeMaxMs ?? CAST.defaultChargeMaxMs,
+        resourceCost: 0,
+        hpCost: 0,
       };
     });
   }
@@ -491,6 +499,8 @@ function emptyActiveView(index: number): SkillSlotView {
     aim: 'none' as AimType,
     range: 0,
     chargeMaxMs: 0,
+    resourceCost: 0,
+    hpCost: 0,
   };
 }
 
@@ -510,22 +520,29 @@ function emptyItemView(index: number): ItemSkillSlotView {
     aim: 'none' as AimType,
     range: 0,
     chargeMaxMs: 0,
+    resourceCost: 0,
+    hpCost: 0,
   };
 }
 
 /**
- * 费用文本（docs/03 4.10）：次数型 `3次`；资源型 `20`；
- * 有血量消耗追加 `/血10`（仅有血耗时输出 `血10`）。
+ * 费用文本（docs/03 4.10）：次数型 `3次`（有资源消耗时 `3次/20`）；
+ * 资源型 `20`；有血量消耗追加 `/血10`（仅有血耗时输出 `血10`）。
  */
-function costText(cfg: SkillConfig, chargesLeft: number | null): string {
+function costText(
+  cfg: SkillConfig,
+  chargesLeft: number | null,
+  effectiveResource: number,
+): string {
   if (cfg.costType === 'charges') {
-    return `${chargesLeft ?? cfg.charges ?? 0}次`;
+    const base = `${chargesLeft ?? cfg.charges ?? 0}次`;
+    return effectiveResource > 0 ? `${base}/${effectiveResource}` : base;
   }
   // 纯持续扣费资源型技能：显示每秒消耗
   const drainPerSec = cfg.params?.drainPerSec ?? 0;
   if (drainPerSec > 0) return `${drainPerSec}/s`;
   const parts: string[] = [];
-  if ((cfg.resourceCost ?? 0) > 0) parts.push(`${cfg.resourceCost}`);
+  if (effectiveResource > 0) parts.push(`${effectiveResource}`);
   if ((cfg.hpCost ?? 0) > 0) parts.push(`血${cfg.hpCost}`);
   return parts.length > 0 ? parts.join('/') : '0';
 }
