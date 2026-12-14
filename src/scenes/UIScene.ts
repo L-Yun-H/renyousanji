@@ -282,6 +282,8 @@ export class UIScene extends Phaser.Scene {
   private readonly onHud = (state: HudState): void => {
     this.hud.updateState(state);
     this.joystick.setColor(state.resourceColor);
+    this.skillBar.setAimOrigin(state.playerScreenX, state.playerScreenY);
+    this.itemBar.setAimOrigin(state.playerScreenX, state.playerScreenY);
     this.skillBar.setResource(state.resource, state.maxResource);
     this.skillBar.setCharacterColor(state.resourceColor);
     this.itemBar.setCharacterColor(state.resourceColor);

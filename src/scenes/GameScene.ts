@@ -638,8 +638,12 @@ export class GameScene extends Phaser.Scene {
   buildHudState(): HudState {
     const expNext =
       this.player.level >= MAX_LEVEL ? 0 : (LEVEL_UP_EXP[this.player.level - 1] ?? 0);
+    const cam = this.cameras.main;
+    const zoom = cam.zoom || 1;
     return {
       characterId: this.characterId,
+      playerScreenX: (this.player.x - cam.scrollX) * zoom,
+      playerScreenY: (this.player.y - cam.scrollY) * zoom,
       hp: Math.max(0, Math.round(this.player.hp)),
       maxHp: Math.round(this.player.maxHp),
       shield: Math.max(0, Math.round(this.player.shield)),
@@ -845,12 +849,15 @@ export class GameScene extends Phaser.Scene {
 
   private readonly onCastSkill = (p: GameEventMap['cmd:castSkill']): void => {
     if (this.state !== 'playing' || this.pendingPickup) return;
+    // 释放瞬间确保角色在屏幕中心，技能指示/落点以角色为圆心
+    this.cameras.main.centerOn(this.player.x, this.player.y);
     this.skillSystem.castActive(p.index, p.aim);
     this.emitHud();
   };
 
   private readonly onCastItemSkill = (p: GameEventMap['cmd:castItemSkill']): void => {
     if (this.state !== 'playing' || this.pendingPickup) return;
+    this.cameras.main.centerOn(this.player.x, this.player.y);
     this.skillSystem.castItem(p.index, p.aim);
     this.emitHud();
   };

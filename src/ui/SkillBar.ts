@@ -18,7 +18,7 @@ import Phaser from 'phaser';
 import { COLORS, DESIGN_HEIGHT, DESIGN_WIDTH, FONT_FAMILY, INPUT, UI_LAYOUT } from '../config';
 import { CAST } from '../data/balance';
 import { bus } from '../utils/EventBus';
-import { clamp } from '../utils/MathUtils';
+import { clamp, mixColor } from '../utils/MathUtils';
 import type { CastAim, ItemSkillSlotView, SkillSlotView } from '../types';
 
 export type AnySlotView = SkillSlotView | ItemSkillSlotView;
@@ -101,20 +101,28 @@ export class AimIndicator {
   private range: number = CAST.defaultRange;
   private anchorX = 0;
   private anchorY = 0;
+  private originX = SCREEN_CENTER_X;
+  private originY = SCREEN_CENTER_Y;
   private drawnColor = -1;
 
   private static readonly ARROW_LEN = 180;
   private static readonly DOT_COUNT = 24;
 
+  /** 设置瞄准圆心（= 角色实际屏幕位置，由 HudState 提供） */
+  setOrigin(x: number, y: number): void {
+    this.originX = x;
+    this.originY = y;
+  }
+
   constructor(scene: Phaser.Scene) {
     this.arrow = scene.add.graphics().setDepth(DEPTH_AIM).setVisible(false);
     for (let i = 0; i < AimIndicator.DOT_COUNT; i += 1) {
-      this.dots.push(scene.add.circle(0, 0, 2, 0xffffff, 0.7).setDepth(DEPTH_AIM).setVisible(false));
+      this.dots.push(scene.add.circle(0, 0, 3, 0xffffff, 0.9).setDepth(DEPTH_AIM).setVisible(false));
     }
-    this.landing = scene.add.circle(0, 0, 12, 0xffffff, 0.85).setDepth(DEPTH_AIM).setVisible(false);
+    this.landing = scene.add.circle(0, 0, 11, 0xffffff, 0.95).setDepth(DEPTH_AIM).setVisible(false);
     this.landingRing = scene.add
-      .circle(0, 0, 12, 0x000000, 0)
-      .setStrokeStyle(2, 0xffffff, 0.9)
+      .circle(0, 0, 17, 0x000000, 0)
+      .setStrokeStyle(3, 0xffffff, 0.95)
       .setDepth(DEPTH_AIM)
       .setVisible(false);
 
@@ -166,7 +174,7 @@ export class AimIndicator {
     this.arrow.setVisible(showArrow);
     if (showArrow) {
       this.arrow
-        .setPosition(SCREEN_CENTER_X, SCREEN_CENTER_Y)
+        .setPosition(this.originX, this.originY)
         .setRotation(state.angle)
         .setAlpha(alpha);
     }
@@ -180,11 +188,11 @@ export class AimIndicator {
         if (!dot) continue;
         dot
           .setVisible(true)
-          .setPosition(SCREEN_CENTER_X + Math.cos(a) * radius, SCREEN_CENTER_Y + Math.sin(a) * radius)
+          .setPosition(this.originX + Math.cos(a) * radius, this.originY + Math.sin(a) * radius)
           .setAlpha(alpha);
       }
-      const lx = SCREEN_CENTER_X + Math.cos(state.angle) * radius;
-      const ly = SCREEN_CENTER_Y + Math.sin(state.angle) * radius;
+      const lx = this.originX + Math.cos(state.angle) * radius;
+      const ly = this.originY + Math.sin(state.angle) * radius;
       this.landing.setVisible(true).setPosition(lx, ly).setAlpha(alpha);
       this.landingRing.setVisible(true).setPosition(lx, ly).setAlpha(alpha);
     } else {
@@ -289,6 +297,8 @@ export class SlotBar {
   private enabled = true;
   private resource = 0;
   private charColor = 0xffffff;
+  private aimOriginX = SCREEN_CENTER_X;
+  private aimOriginY = SCREEN_CENTER_Y;
 
   protected constructor(
     scene: Phaser.Scene,
@@ -323,6 +333,13 @@ export class SlotBar {
       slot.dot.setFillStyle(color, 1);
       this.drawBg(slot);
     }
+  }
+
+  /** 角色实际屏幕位置：瞄准指示器的圆心 */
+  setAimOrigin(x: number, y: number): void {
+    this.aimOriginX = x;
+    this.aimOriginY = y;
+    this.aim.setOrigin(x, y);
   }
 
   /** 当前资源（用于资源不足置灰；仅资源型技能关心） */
@@ -466,7 +483,7 @@ export class SlotBar {
 
     const mode = this.aimModeOf(view);
     if (mode) {
-      this.aim.begin(mode, slot.x, slot.y, this.charColor, this.rangeOf(view));
+      this.aim.begin(mode, slot.x, slot.y, mixColor(this.charColor, 0xffffff, 0.55), this.rangeOf(view));
       this.applyAim(slot, pointer.x, pointer.y);
     }
   }
@@ -498,10 +515,8 @@ export class SlotBar {
     const dx = px - slot.x;
     const dy = py - slot.y;
     const len = Math.hypot(dx, dy);
-    const sdx = px - SCREEN_CENTER_X;
-    const sdy = py - SCREEN_CENTER_Y;
-    const sLen = Math.hypot(sdx, sdy);
-    const angle = sLen > 0.001 ? Math.atan2(sdy, sdx) : this.defaultAngle(slot);
+    // 方向以「按钮中心 → 指针」为准，保证角色周围任意方向都能拖出来
+    const angle = len > 0.001 ? Math.atan2(dy, dx) : this.defaultAngle(slot);
     const ratio = clamp(len / INPUT.dragFullPx, 0, 1);
     const withinCancel = len <= INPUT.cancelRadius;
     const cancelled = mode === 'hold' ? slot.dragging && withinCancel : withinCancel;
@@ -520,10 +535,7 @@ export class SlotBar {
     const dx = pointer.x - slot.x;
     const dy = pointer.y - slot.y;
     const len = Math.hypot(dx, dy);
-    const sdx = pointer.x - SCREEN_CENTER_X;
-    const sdy = pointer.y - SCREEN_CENTER_Y;
-    const sLen = Math.hypot(sdx, sdy);
-    const angle = sLen > 0.001 ? Math.atan2(sdy, sdx) : this.defaultAngle(slot);
+    const angle = len > 0.001 ? Math.atan2(dy, dx) : this.defaultAngle(slot);
     const ratio = clamp(len / INPUT.dragFullPx, 0, 1);
     const charge =
       view.castMode === 'hold'
@@ -617,9 +629,9 @@ export class SlotBar {
     return view.chargeMaxMs > 0 ? view.chargeMaxMs : CAST.defaultChargeMaxMs;
   }
 
-  /** 默认方向：玩家（屏幕中心）→ 按钮中心，避免按下瞬间无方向 */
+  /** 默认方向：角色屏幕位置 → 按钮中心，避免按下瞬间无方向 */
   private defaultAngle(slot: SlotVisual): number {
-    return Math.atan2(slot.y - SCREEN_CENTER_Y, slot.x - SCREEN_CENTER_X);
+    return Math.atan2(slot.y - this.aimOriginY, slot.x - this.aimOriginX);
   }
 
   /** 资源消耗（由 SkillSystem 视图直接给出；次数型同样包含资源消耗） */
