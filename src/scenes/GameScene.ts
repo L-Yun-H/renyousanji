@@ -45,6 +45,9 @@ import { buildRunStats } from '../systems/ScoreSystem';
 
 type PendingPickup = { kind: 'activeSkill' | 'itemSkill'; entry: PickupEntry };
 
+/** 调试参数/调试句柄只在开发模式生效，生产构建不可用 */
+const DEV = import.meta.env.DEV;
+
 /**
  * 单局总控场景：世界、玩家、敌人、波次、战斗、拾取、暂停与结算。
  * 公共方法面见 docs/03 第 5 节，技能行为/系统只能调用这些方法。
@@ -103,21 +106,28 @@ export class GameScene extends Phaser.Scene {
     this.floatTexts = [];
     this.pendingPickup = null;
     this.hudTimer = HUD_INTERVAL_MS / 1000;
-    const params = new URLSearchParams(window.location.search);
-    const endParam = Number(params.get('end'));
-    this.runSeconds =
-      Number.isFinite(endParam) && endParam > 0
-        ? endParam
-        : params.get('fast') === '1'
-          ? 20
-          : RUN_SECONDS;
-    const startParam = Number(params.get('start'));
-    if (Number.isFinite(startParam) && startParam > 0) {
-      this.clockSec = Math.min(startParam, this.runSeconds);
+    if (DEV) {
+      const params = new URLSearchParams(window.location.search);
+      const endParam = Number(params.get('end'));
+      this.runSeconds =
+        Number.isFinite(endParam) && endParam > 0
+          ? endParam
+          : params.get('fast') === '1'
+            ? 20
+            : RUN_SECONDS;
+      const startParam = Number(params.get('start'));
+      if (Number.isFinite(startParam) && startParam > 0) {
+        this.clockSec = Math.min(startParam, this.runSeconds);
+      }
+      this.autoDemo = params.get('demo') === '1';
+      this.debugNoDrops = this.autoDemo;
+      this.debugGod = params.get('god') === '1';
+    } else {
+      this.runSeconds = RUN_SECONDS;
+      this.autoDemo = false;
+      this.debugNoDrops = false;
+      this.debugGod = false;
     }
-    this.autoDemo = params.get('demo') === '1';
-    this.debugNoDrops = this.autoDemo;
-    this.debugGod = params.get('god') === '1';
   }
 
   create(): void {
@@ -140,7 +150,7 @@ export class GameScene extends Phaser.Scene {
 
     // 仅调试：?res=N 指定开局资源，便于验证资源不足置灰
     const debugRes = new URLSearchParams(window.location.search).get('res');
-    if (debugRes !== null && Number.isFinite(Number(debugRes))) {
+    if (DEV && debugRes !== null && Number.isFinite(Number(debugRes))) {
       this.player.resource = clamp(Number(debugRes), 0, this.player.maxResource);
     }
     // 相机硬跟随：玩家始终位于屏幕中心，技能/瞄准以屏幕中心为原点
@@ -162,7 +172,7 @@ export class GameScene extends Phaser.Scene {
     setupCombat(this);
 
     // 仅调试：?boss=1 立刻刷 Boss（配合 ?god=1 做 Boss 行为测试）
-    if (new URLSearchParams(window.location.search).get('boss') === '1') {
+    if (DEV && new URLSearchParams(window.location.search).get('boss') === '1') {
       this.spawnSystem.spawnBoss();
     }
 
@@ -170,14 +180,14 @@ export class GameScene extends Phaser.Scene {
     this.scene.launch('UIScene', { characterId: this.characterId });
 
     // 调试入口：?debug=1 时预置四种释放方式各一个技能 + 2 道具技能 + 6 被动
-    if (new URLSearchParams(window.location.search).get('debug') === '1') {
+    if (DEV && new URLSearchParams(window.location.search).get('debug') === '1') {
       this.grantDebugLoadout();
     }
     if (this.autoDemo) {
       this.runAutoDemo();
     }
     // 仅调试：?fps=1 显示 FPS 与实体计数（性能/上限验收）
-    if (new URLSearchParams(window.location.search).get('fps') === '1') {
+    if (DEV && new URLSearchParams(window.location.search).get('fps') === '1') {
       this.debugFpsText = this.add
         .text(640, 706, '', {
           fontFamily: FONT_FAMILY,

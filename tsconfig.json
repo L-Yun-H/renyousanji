@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "useDefineForClassFields": true,
     "forceConsistentCasingInFileNames": true,
-    "types": [],
+    "types": ["vite/client"],
     "noEmit": true
   },
   "include": ["src"]

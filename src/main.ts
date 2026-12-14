@@ -9,6 +9,13 @@ import { UIScene } from './scenes/UIScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { mountRotateHint } from './ui/RotateHint';
 
+declare global {
+  interface Window {
+    /** 仅开发模式暴露，供本地/QA 测试 */
+    __game?: Phaser.Game;
+  }
+}
+
 // 挂载竖屏提示遮罩（DOM，覆盖整个视口）
 mountRotateHint();
 
@@ -20,10 +27,7 @@ const game = new Phaser.Game({
   scene: [BootScene, MenuScene, CharacterSelectScene, GameScene, UIScene, GameOverScene],
 });
 
-// 调试句柄：仅便于本地/QA 测试，不参与游戏逻辑
-declare global {
-  interface Window {
-    __game?: Phaser.Game;
-  }
+// 调试句柄仅开发模式暴露，生产构建不可用
+if (import.meta.env.DEV) {
+  window.__game = game;
 }
-window.__game = game;
