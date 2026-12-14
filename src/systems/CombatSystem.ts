@@ -22,8 +22,8 @@ import { clamp } from '../utils/MathUtils';
 // 来源：docs/04 §2.1（这些效果在 characters.ts 的 BasicAttackConfig 中没有字段，
 //       由本系统按文档数值实现；调参时需同步 docs/04）
 // ------------------------------------------------------------
-/** 硬便弹触发阈值：资源 ≥ 95% 上限（docs/04 §2.1） */
-const HARD_POOP_RESOURCE_RATIO = 0.95;
+/** 硬便弹基础概率（另加纤维棒等被动 hardPoopChance） */
+const HARD_POOP_BASE_CHANCE = 0.12;
 /** 硬便弹伤害倍率 */
 const HARD_POOP_DAMAGE_MULT = 2;
 /** 硬便弹定身时长（毫秒） */
@@ -38,8 +38,8 @@ const STAIN_RADIUS = 45;
 const STAIN_DURATION_MS = 2500;
 const STAIN_TICK_MS = 500;
 const STAIN_DAMAGE = 2;
-/** 水刀（大水滴）触发阈值：资源 ≥ 95% 上限 */
-const BIG_WATER_RESOURCE_RATIO = 0.95;
+/** 水刀（大水滴）基础概率 */
+const BIG_WATER_BASE_CHANCE = 0.12;
 /** 水刀伤害倍率与穿透次数 */
 const BIG_WATER_DAMAGE_MULT = 2.5;
 const BIG_WATER_PIERCE = 3;
@@ -137,12 +137,8 @@ export function updateBasicAttack(scene: GameScene, _dtSec: number, clockSec: nu
   const target = scene.nearestEnemy(player.x, player.y, cfg.range);
   if (!target) return;
 
-  // 资源不足：不攻击、不扣资源
-  if (player.resource < cfg.resourceCost) return;
-  // 普攻直接扣资源但不触发回复延迟；否则自动连射会永久压住回复。
-  // 滋尿超人例外：保留“停火 0.5s 后才回水”的节奏（D07/04 §2.1）。
-  player.resource -= cfg.resourceCost;
-  if (player.charId === 'pee') player.lastActionAt = clockSec;
+  // 普攻免费：资源是技能蓝条，由技能消耗；普攻攻速固定（后续可加攻速道具）
+  player.attackReadyAt = clockSec + cfg.interval;
 
   player.attackReadyAt = clockSec + cfg.interval;
 
@@ -158,13 +154,8 @@ export function updateBasicAttack(scene: GameScene, _dtSec: number, clockSec: nu
   }
 }
 
-/** 资源占比（0–1）：硬便/水刀阈值判定用 */
-function resourceRatio(player: Player): number {
-  return player.maxResource > 0 ? player.resource / player.maxResource : 0;
-}
-
 /**
- * 大便超人：自动抛射便便；资源满/被动触发时改为硬便弹（伤害×2 + 定身）。
+ * 大便超人：自动抛射便便；按概率触发硬便弹（伤害×2 + 定身）。
  * 普通弹命中额外：减速 30% 1s + 落点污渍（半径 45，2.5s，每 0.5s 2 伤 + sticky）。
  */
 function fireLob(
@@ -173,10 +164,8 @@ function fireLob(
   cfg: BasicAttackConfig,
   target: Enemy,
 ): void {
-  // 判定顺序（docs/04 §2.1）：先资源满阈值，再被动概率
   const hard =
-    resourceRatio(player) >= HARD_POOP_RESOURCE_RATIO ||
-    Math.random() < player.stats.hardPoopChance;
+    Math.random() < HARD_POOP_BASE_CHANCE + player.stats.hardPoopChance;
 
   const spec: ProjectileSpec = {
     x: player.x,
@@ -206,7 +195,7 @@ function fireLob(
 }
 
 /**
- * 滋尿超人：高速水柱（穿透 1），命中 wet；资源满时下一发为大水刀（伤害×2.5、穿透 3、留水渍）。
+ * 滋尿超人：高速水柱（穿透 1），命中 wet；按概率触发大水刀（伤害×2.5、穿透 3、留水渍）。
  */
 function fireStream(
   scene: GameScene,
@@ -214,7 +203,7 @@ function fireStream(
   cfg: BasicAttackConfig,
   target: Enemy,
 ): void {
-  const big = resourceRatio(player) >= BIG_WATER_RESOURCE_RATIO;
+  const big = Math.random() < BIG_WATER_BASE_CHANCE;
 
   const spec: ProjectileSpec = {
     x: player.x,
@@ -249,9 +238,8 @@ function updateFartTrail(
 ): void {
   if (clockSec < player.attackReadyAt) return;
   if (Math.hypot(player.moveX, player.moveY) <= 0.1) return;
-  if (player.resource < cfg.resourceCost) return;
 
-  player.resource -= cfg.resourceCost;
+  // 普攻免费：移动拖尾不消耗资源
   player.attackReadyAt = clockSec + cfg.interval;
 
   const radius = Math.max(16, (cfg.areaRadius ?? 70) * player.stats.fogSizeMult);

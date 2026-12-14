@@ -766,7 +766,10 @@ export class SlotBar {
   private applyAvailability(slot: SlotVisual): void {
     const view = slot.view;
     if (!view) return;
-    slot.root.setAlpha(this.isUnavailable(view) ? 0.45 : 1);
+    const unavailable = this.isUnavailable(view);
+    slot.root.setAlpha(unavailable ? 0.55 : 1);
+    // 资源不足时把消耗数字标红，明确“为什么灰”
+    slot.cost.setColor(unavailable ? '#ef5350' : CSS_TEXT);
   }
 
   private shortName(name: string): string {
