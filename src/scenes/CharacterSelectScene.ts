@@ -281,11 +281,11 @@ export class CharacterSelectScene extends Phaser.Scene {
   private basicAttackDesc(cfg: CharacterConfig): string {
     switch (cfg.basicAttack.kind) {
       case 'lob':
-        return '抛射便便，命中减速\n蓄满资源可掷硬便';
+        return '抛掷便便，单发高伤\n命中减速 35%';
       case 'stream':
-        return '高速水柱，可穿透\n蓄满资源射出大水刀';
+        return '对最近敌人撒尿\n攻速快，单发伤害低';
       case 'fog':
-        return '走过留浓雾\n持续伤害并减速';
+        return '走过留浓雾\n雾内持续掉血，会消散';
       default:
         return '自动索敌';
     }

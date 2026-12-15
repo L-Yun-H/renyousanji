@@ -31,8 +31,8 @@ const HARD_POOP_ROOT_MS = 500;
 /** 硬便弹贴图放大 */
 const HARD_POOP_SCALE = 1.2;
 /** 普通便便命中减速比例与时长 */
-const POOP_SLOW_PCT = 0.3;
-const POOP_SLOW_MS = 1000;
+const POOP_SLOW_PCT = 0.35;
+const POOP_SLOW_MS = 1200;
 /** 便便污渍：半径 / 持续 / tick / 每 tick 伤害（docs/04 §2.1） */
 const STAIN_RADIUS = 45;
 const STAIN_DURATION_MS = 2500;
