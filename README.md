@@ -2,6 +2,10 @@
 
 一局 3 分钟、手机横屏、自动普攻 + 手动技能的恶搞肉鸽生存小游戏。三角色：大便超人 / 滋尿超人 / 臭屁超人。
 
+> **在线试玩（手机/电脑均可）**：<https://l-yun-h.github.io/renyousanji/>
+> 仓库：<https://github.com/L-Yun-H/renyousanji>
+> 推送 `main` 后由 GitHub Actions 自动构建并部署 GitHub Pages。
+
 - 引擎：Phaser 3 + TypeScript + Vite
 - 平台：手机浏览器横屏优先（iOS Safari 15+ / Android Chrome 100+），PC 浏览器可调试
 - 单局：180 秒，存活到倒计时结束即胜利，死亡立即结束
