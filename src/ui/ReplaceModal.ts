@@ -11,6 +11,8 @@ import { bus } from '../utils/EventBus';
 import type { ItemSkillSlotView, PickupEntry, SkillSlotView, Tag } from '../types';
 
 const D_MODAL = 100;
+/** 面板按 1280 基准绘制，整体平移到当前逻辑宽度中心 */
+const OX = DESIGN_WIDTH / 2 - 640;
 const PANEL = { x: 260, y: 140, w: UI_LAYOUT.replace.w, h: UI_LAYOUT.replace.h };
 
 const CARD_W = 150;
@@ -78,10 +80,10 @@ export class ReplaceModal {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.root = scene.add.container(0, 0).setDepth(D_MODAL).setVisible(false);
+    this.root = scene.add.container(OX, 0).setDepth(D_MODAL).setVisible(false);
 
     const mask = scene.add
-      .rectangle(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.6)
+      .rectangle(-OX, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.6)
       .setOrigin(0, 0);
     this.panel = scene.add.graphics();
     this.drawPanel();
@@ -217,9 +219,10 @@ export class ReplaceModal {
   };
 
   private inside(pointer: Phaser.Input.Pointer, rect: Rect): boolean {
+    const px = pointer.x - OX;
     return (
-      pointer.x >= rect.x - rect.w / 2 &&
-      pointer.x <= rect.x + rect.w / 2 &&
+      px >= rect.x - rect.w / 2 &&
+      px <= rect.x + rect.w / 2 &&
       pointer.y >= rect.y - rect.h / 2 &&
       pointer.y <= rect.y + rect.h / 2
     );

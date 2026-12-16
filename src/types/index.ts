@@ -307,7 +307,7 @@ export interface PassiveView {
 
 export interface HudState {
   characterId: CharacterId;
-  /** 玩家在屏幕上的实际位置（瞄准指示器/方向基准；相机跟随时通常为 640,360） */
+  /** 玩家在屏幕上的实际位置（瞄准指示器/方向基准；相机跟随时为 DESIGN_WIDTH/2, 360） */
   playerScreenX: number;
   playerScreenY: number;
   hp: number;

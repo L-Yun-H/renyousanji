@@ -24,6 +24,8 @@ type UiState = 'playing' | 'paused' | 'replace' | 'removeConfirm' | 'over';
 const VALID_CHARACTERS: readonly CharacterId[] = ['poop', 'pee', 'fart'];
 
 const D_MODAL = 100;
+/** 移除确认面板按 1280 基准绘制，整体平移到当前逻辑宽度中心 */
+const OX = DESIGN_WIDTH / 2 - 640;
 const CONFIRM_PANEL = { x: 430, y: 265, w: 420, h: 190 };
 const CONFIRM_BTN = { w: 150, h: 44, y: 405, confirmX: 555, cancelX: 725 };
 
@@ -51,10 +53,10 @@ class RemoveConfirmPanel {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.root = scene.add.container(0, 0).setDepth(D_MODAL).setVisible(false);
+    this.root = scene.add.container(OX, 0).setDepth(D_MODAL).setVisible(false);
 
     const mask = scene.add
-      .rectangle(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.55)
+      .rectangle(-OX, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.55)
       .setOrigin(0, 0);
     const panel = scene.add.graphics();
     panel.fillStyle(COLORS.panel, 0.98);
@@ -156,7 +158,7 @@ class RemoveConfirmPanel {
   };
 
   private inRect(pointer: Phaser.Input.Pointer, cx: number, cy: number, w: number, h: number): boolean {
-    return Math.abs(pointer.x - cx) <= w / 2 && Math.abs(pointer.y - cy) <= h / 2;
+    return Math.abs(pointer.x - OX - cx) <= w / 2 && Math.abs(pointer.y - cy) <= h / 2;
   }
 
   private drawButtons(): void {

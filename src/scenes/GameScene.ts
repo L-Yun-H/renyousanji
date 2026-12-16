@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT_FAMILY, MAP_SIZE } from '../config';
+import { COLORS, DESIGN_WIDTH, FONT_FAMILY, MAP_SIZE } from '../config';
 import { bus } from '../utils/EventBus';
 import { clamp, dist, dist2, pointInBeam } from '../utils/MathUtils';
 import {
@@ -189,7 +189,7 @@ export class GameScene extends Phaser.Scene {
     // 仅调试：?fps=1 显示 FPS 与实体计数（性能/上限验收）
     if (DEV && new URLSearchParams(window.location.search).get('fps') === '1') {
       this.debugFpsText = this.add
-        .text(640, 706, '', {
+        .text(DESIGN_WIDTH / 2, 706, '', {
           fontFamily: FONT_FAMILY,
           fontSize: '12px',
           color: '#8bc34a',

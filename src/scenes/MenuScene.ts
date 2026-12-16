@@ -135,7 +135,7 @@ export class MenuScene extends Phaser.Scene {
     const blobs: ReadonlyArray<{ x: number; y: number; size: number; color: number }> = [
       { x: 300, y: 250, size: 560, color: COLORS.charPoop },
       { x: 1010, y: 300, size: 620, color: COLORS.charPee },
-      { x: 640, y: 700, size: 760, color: COLORS.charFart },
+      { x: DESIGN_WIDTH / 2, y: 700, size: 760, color: COLORS.charFart },
     ];
     blobs.forEach((b, i) => {
       const blob = this.add

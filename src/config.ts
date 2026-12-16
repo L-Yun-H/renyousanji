@@ -1,8 +1,19 @@
 import Phaser from 'phaser';
 
-/** 设计分辨率（所有 UI 坐标基于此） */
-export const DESIGN_WIDTH = 1280;
+/** 设计高度固定 720；逻辑宽度按设备横屏比例动态计算，保证 FIT 后宽高同时铺满 */
 export const DESIGN_HEIGHT = 720;
+
+function computeDesignWidth(): number {
+  if (typeof window === 'undefined') return 1280;
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  // 用长边/短边算横屏比例：竖屏打开再旋转也能得到正确的横屏逻辑宽度
+  const aspect = Math.max(vw, vh) / Math.min(vw, vh);
+  return Math.round(Math.min(1920, Math.max(960, DESIGN_HEIGHT * aspect)));
+}
+
+/** 逻辑宽度：16:9→1280、20:9→约1600、4:3→960（随设备比例自适应） */
+export const DESIGN_WIDTH = computeDesignWidth();
 
 /** 地图尺寸 */
 export const MAP_SIZE = 2400;
@@ -59,7 +70,7 @@ export const COLORS = {
   },
 };
 
-/** UI 布局常量（1280×720） */
+/** UI 布局常量：左侧固定，右侧/居中项按 DESIGN_WIDTH 动态锚定 */
 export const UI_LAYOUT = {
   margin: 24,
   hp: { x: 24, y: 22, w: 220, h: 18 },
@@ -67,13 +78,25 @@ export const UI_LAYOUT = {
   level: { x: 24, y: 72 },
   expBar: { x: 74, y: 77, w: 120, h: 8 },
   passive: { x: 24, y: 100, size: 36, gap: 6, max: 6 },
-  timer: { x: 640, y: 22 },
-  fullscreen: { x: 1176, y: 46, size: 40 },
-  pause: { x: 1230, y: 46, size: 44 },
-  kills: { x: 1256, y: 88 },
   joystick: { x: 120, y: 600, radius: 60, knobRadius: 28, deadzone: 0.15 },
-  skillGrid: { x: 1048, y: 560, cell: 64, gap: 8, cols: 3, rows: 2 },
-  toast: { x: 640, y: 96 },
+  get timer() {
+    return { x: DESIGN_WIDTH / 2, y: 22 };
+  },
+  get fullscreen() {
+    return { x: DESIGN_WIDTH - 104, y: 46, size: 40 };
+  },
+  get pause() {
+    return { x: DESIGN_WIDTH - 50, y: 46, size: 44 };
+  },
+  get kills() {
+    return { x: DESIGN_WIDTH - 24, y: 88 };
+  },
+  get skillGrid() {
+    return { x: DESIGN_WIDTH - 232, y: 560, cell: 64, gap: 8, cols: 3, rows: 2 };
+  },
+  get toast() {
+    return { x: DESIGN_WIDTH / 2, y: 96 };
+  },
   replace: { w: 760, h: 440 },
   pausePanel: { w: 460, h: 320 },
   gameOver: { w: 620, h: 460 },

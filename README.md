@@ -8,6 +8,7 @@
 
 - 引擎：Phaser 3 + TypeScript + Vite
 - 平台：手机浏览器横屏优先（iOS Safari 15+ / Android Chrome 100+），PC 浏览器可调试
+- **自适应布局**：逻辑高度固定 720，逻辑宽度按设备横屏比例在 960–1920 间动态计算（16:9→1280、20:9→约1600、4:3→960），`Scale.FIT` 后宽高同时铺满视口、无黑边；弹窗/选角/结算自动居中
 - 单局：180 秒，存活到倒计时结束即胜利，死亡立即结束
 - 无后端：纯静态站点，localStorage 保存最佳记录
 
@@ -108,7 +109,7 @@ PLAN.md                # 功能清单 + 进度
 - 美术全部为代码几何图形；无外部音效/BGM。
 - 障碍物仅视觉、无碰撞；敌人无需绕障。
 - 横屏提示为 DOM 遮罩；游戏内 UI 全部为 Phaser 对象。
-- 内部固定 720p 渲染，不按 devicePixelRatio 放大（性能优先）。
+- 内部高度固定 720 渲染，逻辑宽度按设备比例自适应（960–1920）；不按 devicePixelRatio 放大画布（性能优先）。
 - 真机兼容性以浏览器仿真 + 需求方真机复测为准。
 
 ## 后续扩展点
@@ -135,10 +136,15 @@ PLAN.md                # 功能清单 + 进度
 
 ## 验收截图
 
-- `docs/screenshots/desktop-game.png`：桌面战斗
-- `docs/screenshots/mobile-landscape-game.png`：844×390 手机横屏（FIT）
-- `docs/screenshots/mobile-touch-test.png`：CDP 触摸摇杆 + 技能释放
+- `docs/screenshots/mobile-adaptive-menu.png`：手机 844×390 横屏首页（铺满无黑边）
+- `docs/screenshots/mobile-adaptive-select.png`：手机横屏选角（三卡居中）
+- `docs/screenshots/mobile-adaptive-game.png`：手机横屏战斗（HUD/摇杆/技能栏随宽度自适应）
+- `docs/screenshots/mobile-adaptive-pause.png`：手机横屏暂停面板（居中）
+- `docs/screenshots/mobile-adaptive-replace.png`：满槽替换面板（宽屏居中）
+- `docs/screenshots/mobile-adaptive-gameover.png`：手机横屏结算（居中）
+- `docs/screenshots/mobile-adaptive-4x3-select.png`：4:3 平板 1024×768 选角
 - `docs/screenshots/mobile-portrait-hint.png`：竖屏提示遮罩
+- `docs/screenshots/aim-indicator-drag2.png`：拖拽瞄准指示器（角色为圆心、左上落点）
 
 ## License
 

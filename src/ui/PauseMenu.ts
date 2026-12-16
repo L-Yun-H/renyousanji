@@ -12,6 +12,8 @@ import { enterFullscreen } from './RotateHint';
 import type { GameEventMap } from '../types';
 
 const D_PANEL = 100;
+/** 面板按 1280 基准绘制，整体平移到当前逻辑宽度中心 */
+const OX = DESIGN_WIDTH / 2 - 640;
 const PANEL = { x: 410, y: 200, w: UI_LAYOUT.pausePanel.w, h: UI_LAYOUT.pausePanel.h };
 const BTN_W = 300;
 const BTN_H = 52;
@@ -41,10 +43,10 @@ export class PauseMenu {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.root = scene.add.container(0, 0).setDepth(D_PANEL).setVisible(false);
+    this.root = scene.add.container(OX, 0).setDepth(D_PANEL).setVisible(false);
 
     const mask = scene.add
-      .rectangle(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.55)
+      .rectangle(-OX, 0, DESIGN_WIDTH, DESIGN_HEIGHT, 0x000000, 0.55)
       .setOrigin(0, 0);
     this.panel = scene.add.graphics();
     this.drawPanel();
@@ -113,7 +115,7 @@ export class PauseMenu {
     }
 
     // 右下角「全屏」小字（可点击，复用 RotateHint 全屏逻辑）
-    if (pointer.x >= 786 && pointer.x <= 836 && pointer.y >= 478 && pointer.y <= 512) {
+    if (pointer.x - OX >= 786 && pointer.x - OX <= 836 && pointer.y >= 478 && pointer.y <= 512) {
       void enterFullscreen();
     }
   };
@@ -130,7 +132,7 @@ export class PauseMenu {
 
   private inButton(pointer: Phaser.Input.Pointer, btn: MenuButton): boolean {
     return (
-      Math.abs(pointer.x - 640) <= BTN_W / 2 && Math.abs(pointer.y - btn.y) <= BTN_H / 2
+      Math.abs(pointer.x - OX - 640) <= BTN_W / 2 && Math.abs(pointer.y - btn.y) <= BTN_H / 2
     );
   }
 

@@ -77,6 +77,9 @@ export class GameOverScene extends Phaser.Scene {
     const cfg = CHARACTERS[stats.characterId];
     const charColor = cfg.color;
 
+    // 结算内容按 1280 基准居中绘制，用相机偏移适配动态逻辑宽度
+    this.cameras.main.setScroll(640 - DESIGN_WIDTH / 2, 0);
+
     this.addBackdrop(charColor);
     this.drawPanel(charColor);
     this.addTexts(stats);

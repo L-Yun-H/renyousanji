@@ -18,11 +18,15 @@ function brightenHex(color: number, t = 0.5): string {
   return `#${mixed.toString(16).padStart(6, '0')}`;
 }
 
-/** 卡片规格（docs/05 §6.9：280×360，y=200，x=190/500/810，间隔 30 对称布局） */
+/** 卡片规格（docs/05 §6.9：280×360，y=200；按 DESIGN_WIDTH 居中，16:9 时为 190/500/810） */
 const CARD_W = 280;
 const CARD_H = 360;
 const CARD_TOP = 200;
-const CARD_XS = [190, 500, 810] as const;
+const CARD_GAP = 30;
+const CARD_TOTAL_W = CARD_W * 3 + CARD_GAP * 2;
+const CARD_XS: readonly number[] = [0, 1, 2].map(
+  (i) => Math.round((DESIGN_WIDTH - CARD_TOTAL_W) / 2 + i * (CARD_W + CARD_GAP)),
+);
 /** 选中/上次角色：上浮像素 */
 const CARD_LIFT = 8;
 
@@ -297,7 +301,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
   private addDecorations(): void {
     const blobs: ReadonlyArray<{ x: number; y: number; size: number; color: number }> = [
-      { x: 640, y: 380, size: 1100, color: COLORS.charPoop },
+      { x: DESIGN_WIDTH / 2, y: 380, size: 1100, color: COLORS.charPoop },
       { x: 180, y: 640, size: 480, color: COLORS.charPee },
       { x: 1110, y: 120, size: 520, color: COLORS.charFart },
     ];
