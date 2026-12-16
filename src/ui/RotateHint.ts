@@ -137,7 +137,7 @@ function ensureHintElement(): HTMLElement {
 
   const root = document.createElement('div');
   root.id = HINT_ID;
-  root.className = 'hidden';
+  // 不预设 hidden：竖屏立即显示，横屏由 CSS 媒体查询隐藏；随后由 applyHint() 接管
 
   const icon = document.createElement('div');
   icon.className = 'rotate-icon';
