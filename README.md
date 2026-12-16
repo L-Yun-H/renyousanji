@@ -46,6 +46,7 @@ npm run preview   # 本地预览 dist/
   - **长按蓄力**：按住蓄力（0–1），松手释放；伤害/范围随蓄力提升。
 - **取消**：拖拽/蓄力时拖回按钮中心 36px 内松手，不扣费、不进 CD。
 - **长按移除**：仅资源型技能，按住 800ms 弹出移除确认。
+- **手机横屏**：竖屏显示“请横屏游玩”，旋转到横屏后遮罩自动消失、画布自动重排铺满；个别内置浏览器若仍拦截，点遮罩上的“已横屏？点此进入”即可继续。
 - **暂停/全屏**：右上角按钮；切后台自动暂停。
 - **被动**：最多 6 格，满格再拾取转 +15 经验。
 - **满槽拾取**：世界暂停 + 暗化 + 替换面板，选择槽位替换或丢弃新技能。
@@ -108,9 +109,9 @@ PLAN.md                # 功能清单 + 进度
 - 无 PVP/联机/账号/云存档/排行榜后端；无内购/广告/多语言。
 - 美术全部为代码几何图形；无外部音效/BGM。
 - 障碍物仅视觉、无碰撞；敌人无需绕障。
-- 横屏提示为 DOM 遮罩；游戏内 UI 全部为 Phaser 对象。
+- 横屏提示为 DOM 遮罩；游戏内 UI 全部为 Phaser 对象。遮罩含多信号检测、300ms 轮询、纯 CSS 横屏兜底与手动进入按钮；旋转/全屏后强制 `Scale.refresh()` 重排画布。
 - 内部高度固定 720 渲染，逻辑宽度按设备比例自适应（960–1920）；不按 devicePixelRatio 放大画布（性能优先）。
-- 真机兼容性以浏览器仿真 + 需求方真机复测为准。
+- 真机兼容性以浏览器仿真 + 需求方真机复测为准；若手机仍显示旧版页面，请强制刷新（GitHub Pages 的 `index.html` 可能有缓存）。
 
 ## 后续扩展点
 
@@ -144,6 +145,8 @@ PLAN.md                # 功能清单 + 进度
 - `docs/screenshots/mobile-adaptive-gameover.png`：手机横屏结算（居中）
 - `docs/screenshots/mobile-adaptive-4x3-select.png`：4:3 平板 1024×768 选角
 - `docs/screenshots/mobile-portrait-hint.png`：竖屏提示遮罩
+- `docs/screenshots/rotate-portrait-button.png`：竖屏提示 + “已横屏？点此进入”手动兜底按钮
+- `docs/screenshots/rotate-landscape-auto.png`：竖屏加载后旋转到 844×390，自动隐藏遮罩并铺满
 - `docs/screenshots/aim-indicator-drag2.png`：拖拽瞄准指示器（角色为圆心、左上落点）
 
 ## License
